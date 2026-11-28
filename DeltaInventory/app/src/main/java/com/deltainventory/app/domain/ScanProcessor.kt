@@ -40,6 +40,7 @@ class ScanProcessor(
 
     private val matcher = IconMatcher.get(context)
     private val yolo = YoloDetector.get(context)
+    private val clf19 = Classifier19.get(context)
     /** YOLO 标签 -> itemId（与 detector_yolov8n.onnx 输出类别顺序一致） */
     private val yoloItemIds: List<String> = try {
         val jo = org.json.JSONObject(context.assets.open("models/yolo_labels.json").use { it.readBytes().toString(Charsets.UTF_8) })
@@ -202,11 +203,27 @@ class ScanProcessor(
                     else -> "bag"
                 }
                 val gx = (cx * 20).toInt(); val gy = (cy * 20).toInt()
-                if (d.conf < matchThreshold) {
+                // 分类器二次确认：用19类分类器对YOLO框出的区域重命名，纠正YOLO误分类
+                var finalIid = iid
+                var finalConf = d.conf
+                if (clf19.available) {
+                    val bw = (d.w * bitmap.width).toInt().coerceIn(8, bitmap.width)
+                    val bh = (d.h * bitmap.height).toInt().coerceIn(8, bitmap.height)
+                    val px = ((d.x - d.w/2f) * bitmap.width).toInt().coerceIn(0, bitmap.width - bw)
+                    val py = ((d.y - d.h/2f) * bitmap.height).toInt().coerceIn(0, bitmap.height - bh)
+                    val crop = Bitmap.createBitmap(bitmap, px, py, bw, bh)
+                    val cr = clf19.classify(crop)
+                    crop.recycle()
+                    if (cr != null && cr.conf >= d.conf * 0.8f && cr.itemId.isNotEmpty()) {
+                        finalIid = cr.itemId; finalConf = maxOf(d.conf, cr.conf)
+                        Log.d(TAG, "分类器修正: ${d.label} -> ${cr.label} (${String.format("%.2f", cr.conf)})")
+                    }
+                }
+                if (finalConf < matchThreshold) {
                     _pendingItems.add(PendingItem("yolo_${d.cls}_${gx}_${gy}",
-                        listOf(iid), region, gx, gy, d.conf, iid))
+                        listOf(finalIid), region, gx, gy, finalConf, finalIid))
                 } else {
-                    rawItems.add(RawItem(iid, d.conf, region, gx, gy))
+                    rawItems.add(RawItem(finalIid, finalConf, region, gx, gy))
                 }
                 yoloHit++
             }
