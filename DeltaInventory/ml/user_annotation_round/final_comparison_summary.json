@@ -1,0 +1,26 @@
+{
+ "step1_model_output": {
+  "v1_detector_on_video": {
+   "detected": 10,
+   "total": 30
+  },
+  "v2_detector_on_video": {
+   "detected": 5,
+   "total": 30
+  }
+ },
+ "step2_comparison": {
+  "v1_recall": 0.333,
+  "v2_recall": 0.167
+ },
+ "step3_after_modification": {
+  "v2_detector_mAP50": 0.867,
+  "v2_detector_mAP50_95": 0.806,
+  "note": "mAP高但视频整图检出低=训练样本形态错配",
+  "classifier19_test_acc": 0.8,
+  "classifier19_on_user_crops": 0.952,
+  "classifier19_correct": 40,
+  "classifier19_total": 42
+ },
+ "conclusion": "训练样本是格子裁剪小图→适合训练分类器(95.2%)；用其训练检测器在整图推理反而下降(16.7%)。正确修改方向=把19类分类器接入APK的\"先切格→再分类\"链路。"
+}

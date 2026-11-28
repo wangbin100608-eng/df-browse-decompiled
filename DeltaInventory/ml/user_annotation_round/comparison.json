@@ -1,0 +1,242 @@
+[
+ {
+  "video": "v1",
+  "owner": "我方",
+  "gt_name": "5.56x45 CINDER 子弹",
+  "canon": "5.56x45mmCINDER",
+  "detected": true,
+  "conf": 0.67
+ },
+ {
+  "video": "v1",
+  "owner": "我方",
+  "gt_name": "5.56x45 M995 子弹",
+  "canon": "5.56x45mmM995",
+  "detected": true,
+  "conf": 0.31
+ },
+ {
+  "video": "v1",
+  "owner": "我方",
+  "gt_name": ".338 AP 子弹",
+  "canon": ".338AP",
+  "detected": false,
+  "conf": null
+ },
+ {
+  "video": "v1",
+  "owner": "我方",
+  "gt_name": "强效注射剂",
+  "canon": "强效注射器",
+  "detected": true,
+  "conf": 0.9
+ },
+ {
+  "video": "v1",
+  "owner": "我方",
+  "gt_name": "战斗兴奋剂（红）",
+  "canon": "战斗兴奋剂红",
+  "detected": false,
+  "conf": null
+ },
+ {
+  "video": "v1",
+  "owner": "我方",
+  "gt_name": "M1 肌肉注射剂（绿）",
+  "canon": "M1肌肉注射剂绿",
+  "detected": false,
+  "conf": null
+ },
+ {
+  "video": "v1",
+  "owner": "我方",
+  "gt_name": "Mini-14 步枪",
+  "canon": "Mini-14",
+  "detected": false,
+  "conf": null
+ },
+ {
+  "video": "v1",
+  "owner": "我方",
+  "gt_name": ".357 左轮",
+  "canon": ".357左轮",
+  "detected": false,
+  "conf": null
+ },
+ {
+  "video": "v1",
+  "owner": "我方",
+  "gt_name": "沙漠之鹰",
+  "canon": "沙漠之鹰",
+  "detected": false,
+  "conf": null
+ },
+ {
+  "video": "v1",
+  "owner": "我方",
+  "gt_name": "战术快拆背包",
+  "canon": "战术快拆背包",
+  "detected": false,
+  "conf": null
+ },
+ {
+  "video": "v1",
+  "owner": "我方",
+  "gt_name": "突击手防弹背心",
+  "canon": "突击手防弹背心",
+  "detected": false,
+  "conf": null
+ },
+ {
+  "video": "v1",
+  "owner": "我方",
+  "gt_name": "医用物品",
+  "canon": "医用物品",
+  "detected": false,
+  "conf": null
+ },
+ {
+  "video": "v1",
+  "owner": "敌方",
+  "gt_name": "突击手防弹背心",
+  "canon": "突击手防弹背心",
+  "detected": false,
+  "conf": null
+ },
+ {
+  "video": "v1",
+  "owner": "敌方",
+  "gt_name": "瓶装抗菌药",
+  "canon": "瓶装抗菌药",
+  "detected": false,
+  "conf": null
+ },
+ {
+  "video": "v1",
+  "owner": "敌方",
+  "gt_name": "身份牌",
+  "canon": "身份牌",
+  "detected": false,
+  "conf": null
+ },
+ {
+  "video": "v2",
+  "owner": "我方",
+  "gt_name": "5.56x45 CINDER 子弹",
+  "canon": "5.56x45mmCINDER",
+  "detected": true,
+  "conf": 0.39
+ },
+ {
+  "video": "v2",
+  "owner": "我方",
+  "gt_name": "5.56x45 M995 子弹",
+  "canon": "5.56x45mmM995",
+  "detected": false,
+  "conf": null
+ },
+ {
+  "video": "v2",
+  "owner": "我方",
+  "gt_name": ".338 AP 子弹",
+  "canon": ".338AP",
+  "detected": false,
+  "conf": null
+ },
+ {
+  "video": "v2",
+  "owner": "我方",
+  "gt_name": "强效注射剂",
+  "canon": "强效注射器",
+  "detected": true,
+  "conf": 0.93
+ },
+ {
+  "video": "v2",
+  "owner": "我方",
+  "gt_name": "战斗兴奋剂（红）",
+  "canon": "战斗兴奋剂红",
+  "detected": false,
+  "conf": null
+ },
+ {
+  "video": "v2",
+  "owner": "我方",
+  "gt_name": "M1 肌肉注射剂（绿）",
+  "canon": "M1肌肉注射剂绿",
+  "detected": false,
+  "conf": null
+ },
+ {
+  "video": "v2",
+  "owner": "我方",
+  "gt_name": "Mini-14 步枪",
+  "canon": "Mini-14",
+  "detected": false,
+  "conf": null
+ },
+ {
+  "video": "v2",
+  "owner": "我方",
+  "gt_name": "MHS 战术头盔",
+  "canon": "MHS战术头盔",
+  "detected": true,
+  "conf": 0.61
+ },
+ {
+  "video": "v2",
+  "owner": "我方",
+  "gt_name": "DICH 训练头盔",
+  "canon": "DICH训练头盔",
+  "detected": false,
+  "conf": null
+ },
+ {
+  "video": "v2",
+  "owner": "我方",
+  "gt_name": "GA 野战背包",
+  "canon": "GA野战背包",
+  "detected": false,
+  "conf": null
+ },
+ {
+  "video": "v2",
+  "owner": "我方",
+  "gt_name": "CAT 止血带",
+  "canon": "CAT止血带",
+  "detected": true,
+  "conf": 0.47
+ },
+ {
+  "video": "v2",
+  "owner": "敌方",
+  "gt_name": "武士防弹背心",
+  "canon": "武士防弹背心",
+  "detected": true,
+  "conf": 0.57
+ },
+ {
+  "video": "v2",
+  "owner": "敌方",
+  "gt_name": "强效注射剂",
+  "canon": "强效注射器",
+  "detected": true,
+  "conf": 0.93
+ },
+ {
+  "video": "v2",
+  "owner": "敌方",
+  "gt_name": "CAT 止血带",
+  "canon": "CAT止血带",
+  "detected": true,
+  "conf": 0.47
+ },
+ {
+  "video": "v2",
+  "owner": "敌方",
+  "gt_name": "身份牌",
+  "canon": "身份牌",
+  "detected": false,
+  "conf": null
+ }
+]

@@ -1,0 +1,296 @@
+[
+ {
+  "image": "user_samples/1_001.png",
+  "gt": "5.56x45mm CINDER",
+  "pred": "5.56x45mm CINDER",
+  "conf": 0.999,
+  "ok": true
+ },
+ {
+  "image": "user_samples/1_002.png",
+  "gt": "5.56x45mm CINDER",
+  "pred": "5.56x45mm CINDER",
+  "conf": 0.993,
+  "ok": true
+ },
+ {
+  "image": "user_samples/2_001.png",
+  "gt": "5.56x45mm M995",
+  "pred": "5.56x45mm M995",
+  "conf": 0.999,
+  "ok": true
+ },
+ {
+  "image": "user_samples/2_002.png",
+  "gt": "5.56x45mm M995",
+  "pred": "5.56x45mm M995",
+  "conf": 0.996,
+  "ok": true
+ },
+ {
+  "image": "user_samples/100_001.png",
+  "gt": ".338AP",
+  "pred": ".338AP",
+  "conf": 0.998,
+  "ok": true
+ },
+ {
+  "image": "user_samples/12_001.png",
+  "gt": "强效注射器",
+  "pred": "强效注射器",
+  "conf": 0.999,
+  "ok": true
+ },
+ {
+  "image": "user_samples/12_002.png",
+  "gt": "强效注射器",
+  "pred": "强效注射器",
+  "conf": 0.998,
+  "ok": true
+ },
+ {
+  "image": "user_samples/12_003.png",
+  "gt": "强效注射器",
+  "pred": "强效注射器",
+  "conf": 0.998,
+  "ok": true
+ },
+ {
+  "image": "user_samples/12_004.png",
+  "gt": "强效注射器",
+  "pred": "强效注射器",
+  "conf": 0.922,
+  "ok": true
+ },
+ {
+  "image": "user_samples/101_001.png",
+  "gt": "战斗兴奋剂",
+  "pred": "战斗兴奋剂",
+  "conf": 0.999,
+  "ok": true
+ },
+ {
+  "image": "user_samples/102_001.png",
+  "gt": "M1肌肉注射剂",
+  "pred": "M1肌肉注射剂",
+  "conf": 0.998,
+  "ok": true
+ },
+ {
+  "image": "user_samples/8_001.png",
+  "gt": "Mini-14",
+  "pred": "Mini-14",
+  "conf": 0.999,
+  "ok": true
+ },
+ {
+  "image": "user_samples/0_001.png",
+  "gt": ".357左轮",
+  "pred": ".357左轮",
+  "conf": 0.999,
+  "ok": true
+ },
+ {
+  "image": "user_samples/103_001.png",
+  "gt": "沙漠之鹰",
+  "pred": "沙漠之鹰",
+  "conf": 0.998,
+  "ok": true
+ },
+ {
+  "image": "user_samples/104_001.png",
+  "gt": "战术快拆背包",
+  "pred": "战术快拆背包",
+  "conf": 0.999,
+  "ok": true
+ },
+ {
+  "image": "user_samples/14_001.png",
+  "gt": "突击手防弹背心",
+  "pred": "强效注射器",
+  "conf": 0.113,
+  "ok": false
+ },
+ {
+  "image": "user_samples/14_002.png",
+  "gt": "突击手防弹背心",
+  "pred": "突击手防弹背心",
+  "conf": 0.999,
+  "ok": true
+ },
+ {
+  "image": "user_samples/105_001.png",
+  "gt": "医用物品",
+  "pred": "医用物品",
+  "conf": 1.0,
+  "ok": true
+ },
+ {
+  "image": "user_samples/106_001.png",
+  "gt": "瓶装抗菌药",
+  "pred": "瓶装抗菌药",
+  "conf": 0.999,
+  "ok": true
+ },
+ {
+  "image": "user_samples/107_001.png",
+  "gt": "身份牌",
+  "pred": ".357左轮",
+  "conf": 0.135,
+  "ok": false
+ },
+ {
+  "image": "user_samples/1_003.png",
+  "gt": "5.56x45mm CINDER",
+  "pred": "5.56x45mm CINDER",
+  "conf": 0.999,
+  "ok": true
+ },
+ {
+  "image": "user_samples/1_004.png",
+  "gt": "5.56x45mm CINDER",
+  "pred": "5.56x45mm CINDER",
+  "conf": 0.999,
+  "ok": true
+ },
+ {
+  "image": "user_samples/2_003.png",
+  "gt": "5.56x45mm M995",
+  "pred": "5.56x45mm M995",
+  "conf": 0.997,
+  "ok": true
+ },
+ {
+  "image": "user_samples/100_002.png",
+  "gt": ".338AP",
+  "pred": ".338AP",
+  "conf": 0.998,
+  "ok": true
+ },
+ {
+  "image": "user_samples/12_005.png",
+  "gt": "强效注射器",
+  "pred": "强效注射器",
+  "conf": 0.999,
+  "ok": true
+ },
+ {
+  "image": "user_samples/12_006.png",
+  "gt": "强效注射器",
+  "pred": "强效注射器",
+  "conf": 0.998,
+  "ok": true
+ },
+ {
+  "image": "user_samples/12_007.png",
+  "gt": "强效注射器",
+  "pred": "强效注射器",
+  "conf": 0.998,
+  "ok": true
+ },
+ {
+  "image": "user_samples/12_008.png",
+  "gt": "强效注射器",
+  "pred": "强效注射器",
+  "conf": 0.998,
+  "ok": true
+ },
+ {
+  "image": "user_samples/101_002.png",
+  "gt": "战斗兴奋剂",
+  "pred": "战斗兴奋剂",
+  "conf": 0.996,
+  "ok": true
+ },
+ {
+  "image": "user_samples/102_002.png",
+  "gt": "M1肌肉注射剂",
+  "pred": "M1肌肉注射剂",
+  "conf": 0.998,
+  "ok": true
+ },
+ {
+  "image": "user_samples/8_002.png",
+  "gt": "Mini-14",
+  "pred": "Mini-14",
+  "conf": 0.999,
+  "ok": true
+ },
+ {
+  "image": "user_samples/7_001.png",
+  "gt": "MHS战术头盔",
+  "pred": "MHS战术头盔",
+  "conf": 0.999,
+  "ok": true
+ },
+ {
+  "image": "user_samples/4_001.png",
+  "gt": "DICH训练头盔",
+  "pred": "DICH训练头盔",
+  "conf": 0.999,
+  "ok": true
+ },
+ {
+  "image": "user_samples/5_001.png",
+  "gt": "GA野战背包",
+  "pred": "GA野战背包",
+  "conf": 1.0,
+  "ok": true
+ },
+ {
+  "image": "user_samples/3_001.png",
+  "gt": "CAT止血带",
+  "pred": "CAT止血带",
+  "conf": 0.999,
+  "ok": true
+ },
+ {
+  "image": "user_samples/13_001.png",
+  "gt": "武士防弹背心",
+  "pred": "武士防弹背心",
+  "conf": 0.999,
+  "ok": true
+ },
+ {
+  "image": "user_samples/12_009.png",
+  "gt": "强效注射器",
+  "pred": "强效注射器",
+  "conf": 0.998,
+  "ok": true
+ },
+ {
+  "image": "user_samples/12_010.png",
+  "gt": "强效注射器",
+  "pred": "强效注射器",
+  "conf": 0.997,
+  "ok": true
+ },
+ {
+  "image": "user_samples/12_011.png",
+  "gt": "强效注射器",
+  "pred": "强效注射器",
+  "conf": 0.998,
+  "ok": true
+ },
+ {
+  "image": "user_samples/12_012.png",
+  "gt": "强效注射器",
+  "pred": "强效注射器",
+  "conf": 0.998,
+  "ok": true
+ },
+ {
+  "image": "user_samples/3_002.png",
+  "gt": "CAT止血带",
+  "pred": "CAT止血带",
+  "conf": 0.989,
+  "ok": true
+ },
+ {
+  "image": "user_samples/107_002.png",
+  "gt": "身份牌",
+  "pred": "身份牌",
+  "conf": 0.999,
+  "ok": true
+ }
+]

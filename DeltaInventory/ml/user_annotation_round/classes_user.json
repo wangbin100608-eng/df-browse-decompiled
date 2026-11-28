@@ -1,0 +1,135 @@
+[
+ {
+  "class_id": 0,
+  "source_name": "5.56x45 CINDER 子弹",
+  "name": "5.56x45mm CINDER",
+  "item_id": "37100400003",
+  "category": "ammo"
+ },
+ {
+  "class_id": 1,
+  "source_name": "5.56x45 M995 子弹",
+  "name": "5.56x45mm M995",
+  "item_id": "37100500001",
+  "category": "ammo"
+ },
+ {
+  "class_id": 2,
+  "source_name": ".338 AP 子弹",
+  "name": ".338AP",
+  "item_id": "37240700001",
+  "category": "ammo"
+ },
+ {
+  "class_id": 3,
+  "source_name": "强效注射剂",
+  "name": "强效注射器",
+  "item_id": "14020000003",
+  "category": "props"
+ },
+ {
+  "class_id": 4,
+  "source_name": "战斗兴奋剂（红）",
+  "name": "战斗兴奋剂",
+  "item_id": "14070000008",
+  "category": "props"
+ },
+ {
+  "class_id": 5,
+  "source_name": "M1 肌肉注射剂（绿）",
+  "name": "M1肌肉注射剂",
+  "item_id": "14070000001",
+  "category": "props"
+ },
+ {
+  "class_id": 6,
+  "source_name": "Mini-14 步枪（5.56x45，蓝）",
+  "name": "Mini-14",
+  "item_id": "18050000002",
+  "category": "gun"
+ },
+ {
+  "class_id": 7,
+  "source_name": ".357 左轮",
+  "name": ".357左轮",
+  "item_id": "18070000003",
+  "category": "gun"
+ },
+ {
+  "class_id": 8,
+  "source_name": "沙漠之鹰（.50 AE）",
+  "name": "沙漠之鹰",
+  "item_id": "18070000004",
+  "category": "gun"
+ },
+ {
+  "class_id": 9,
+  "source_name": "战术快拆背包（哈夫克）",
+  "name": "战术快拆背包",
+  "item_id": "11080002002",
+  "category": "protect"
+ },
+ {
+  "class_id": 10,
+  "source_name": "突击手防弹背心（哈夫克）",
+  "name": "突击手防弹背心",
+  "item_id": "11050004002",
+  "category": "protect"
+ },
+ {
+  "class_id": 11,
+  "source_name": "医用物品",
+  "name": "医用物品",
+  "item_id": "14040000002",
+  "category": "props"
+ },
+ {
+  "class_id": 12,
+  "source_name": "瓶装抗菌药",
+  "name": "瓶装抗菌药",
+  "item_id": "15060010003",
+  "category": "props"
+ },
+ {
+  "class_id": 13,
+  "source_name": "身份牌",
+  "name": "身份牌",
+  "item_id": "15110400014",
+  "category": "props"
+ },
+ {
+  "class_id": 14,
+  "source_name": "MHS 战术头盔（哈夫克）",
+  "name": "MHS战术头盔",
+  "item_id": "11010004002",
+  "category": "protect"
+ },
+ {
+  "class_id": 15,
+  "source_name": "DICH 训练头盔（三角洲）",
+  "name": "DICH训练头盔",
+  "item_id": "11010004003",
+  "category": "protect"
+ },
+ {
+  "class_id": 16,
+  "source_name": "GA 野战背包（全球力量）",
+  "name": "GA野战背包",
+  "item_id": "11080003004",
+  "category": "protect"
+ },
+ {
+  "class_id": 17,
+  "source_name": "CAT 止血带",
+  "name": "CAT止血带",
+  "item_id": "14040000001",
+  "category": "props"
+ },
+ {
+  "class_id": 18,
+  "source_name": "武士防弹背心（阿萨拉）",
+  "name": "武士防弹背心",
+  "item_id": "11050004001",
+  "category": "protect"
+ }
+]
