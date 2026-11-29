@@ -79,9 +79,15 @@ bash tools/build-rust-android.sh  # Rust core -> jniLibs（Rust 工具链需自�
 ./gradlew assembleRelease         # app/build/outputs/apk/release/app-release.apk
 ```
 
-- 仓库内 APK：`DeltaInventory-v1.0.0-release.apk`（64 MB，v2 签名）、`DeltaInventory-v1.0.0-debug.apk`（70 MB）。
-- **注意**：集成 19 类分类器后新编译的 APK 约 114 MB，超过 GitHub 单文件 100 MB 限制，**未入库**；可从当前源码按上述命令重新构建（models 已入库）。
-- 本地构建环境实测：`./gradlew --offline assembleRelease` BUILD SUCCESSFUL。
+### APK 交付物（务必区分新旧）
+
+| APK | 大小 | 含模型 | 说明 |
+|---|---|---|---|
+| `DeltaInventory/DeltaInventory-v1.0.0-release.apk` | 66 MB | **仅旧骨架 `item_detector.onnx`，不含 YOLO/分类器** | 仓库内正式签名交付物（v2，SHA256 `e202065b81f0…24c850`）；对应"第一代"dHash 实现 |
+| `DeltaInventory/DeltaInventory-v1.0.0-debug.apk` | 70 MB | 旧模型，Debug 自签 | 调试版 |
+| `DeltaInventory/app/build/outputs/apk/release/app-release.apk` | 118 MB | **含 YOLOv8n + 19 类分类器 + labels 全套新模型** | 最新可重建产物，v2 签名、同一证书（cert SHA256 `2f44f5af…`），SHA256 `67ef5c9c…`；超过 GitHub 单文件 100 MB 限制，**未入库** |
+
+> 想用当前 README 描述的新识别链路，必须用源码重新构建出 118 MB 的 release APK；仓库里的 66 MB `v1.0.0-release.apk` 仍是旧实现。本地构建环境实测：`./gradlew --offline assembleRelease` BUILD SUCCESSFUL。
 
 ## 七、文档索引
 
@@ -92,7 +98,9 @@ bash tools/build-rust-android.sh  # Rust core -> jniLibs（Rust 工具链需自�
 | 第二阶段训练/部署/评估 | `DeltaInventory/ml/README.md`、`ml/reports/` |
 | 第三阶段视觉诊断（四份） | `DeltaInventory/ml/reports/{visual-diagnosis,dataset-quality-report,classification-error-report,improvement-roadmap}.md` |
 | 用户标注比较与模型修改 | `DeltaInventory/ml/user_annotation_round/` |
-| 准确性、架构、数据库、测试、性能 | `DeltaInventory/docs/` |
+| 准确性、架构、数据库、测试、性能（**第一阶段文档，仍称 mAP=0/未训练，历史记录**） | `DeltaInventory/docs/` |
+
+> **文档时效性**：`docs/` 下 5 份报告与 `analysis/audit/dataset-gap-report.md`（G4 称 train_detector.py 缺失）均为第一阶段产物，描述的是旧 dHash 实现；当前实现以本 README 第三节和 `ml/reports/`、`ml/user_annotation_round/` 为准。训练脚本实际位于 `DeltaInventory/ml/scripts/train_detector.py`（不在 `tools/`）。
 
 ## 八、测试
 
