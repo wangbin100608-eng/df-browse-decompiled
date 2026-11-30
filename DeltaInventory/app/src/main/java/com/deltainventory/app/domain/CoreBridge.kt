@@ -27,6 +27,64 @@ object CoreBridge {
 
     external fun nativeVersion(): String
     external fun nativeOptimize(gridW: Int, gridH: Int, itemsJson: String): String
+    external fun nativeOptimizeSpaces(spacesJson: String, slotsJson: String, itemsJson: String): String
+
+    /** 7空间（背包/胸挂/口袋/安全箱 + 2主武器槽 + 1手枪槽）收益最大化 */
+    data class SpaceSpec(val name: String, val cols: Int, val rows: Int, val allowed: List<String> = emptyList())
+    data class WeaponSlots(val primary: Int = 2, val pistol: Int = 1)
+    data class SpaceItem(val id: String, val name: String, val w: Int, val h: Int,
+                         val valueCents: Long, val quantity: Int, val category: String,
+                         val subClass: String = "", val rotatable: Boolean = true)
+    data class PlacedSpace(val id: String, val x: Int, val y: Int, val w: Int, val h: Int,
+                           val rotated: Boolean, val valueCents: Long)
+    data class SpacePackResult(val name: String, val cols: Int, val rows: Int,
+                               val algorithm: String, val placed: List<PlacedSpace>,
+                               val totalValueCents: Long, val freeCells: Int)
+    data class MultiPackResult(val spaces: List<SpacePackResult>,
+                               val weaponSlots: List<Pair<String,String>>,
+                               val totalValueCents: Long, val upperBoundCents: Long,
+                               val gapCents: Long, val unplaced: List<Pair<String,Int>>,
+                               val elapsedMs: Long)
+
+    suspend fun optimizeSpaces(spaces: List<SpaceSpec>, slots: WeaponSlots, items: List<SpaceItem>): MultiPackResult = withContext(Dispatchers.Default) {
+        val spJson = StringBuilder("[")
+        spaces.forEachIndexed { i, s ->
+            if (i>0) spJson.append(",")
+            spJson.append("""{"name":"${s.name}","cols":${s.cols},"rows":${s.rows},"allowed_categories":[${s.allowed.joinToString(","){"\"$it\""}}]}""")
+        }
+        spJson.append("]")
+        val slJson = """{"primary":${slots.primary},"pistol":${slots.pistol}}"""
+        val itJson = StringBuilder("[")
+        items.forEachIndexed { i, it ->
+            if (i>0) itJson.append(",")
+            itJson.append("""{"id":"${it.id}","name":"${it.name}","width":${it.w},"height":${it.h},"value_cents":${it.valueCents},"quantity":${it.quantity},"category":"${it.category}","sub_class":"${it.subClass}","rotatable":${it.rotatable}}""")
+        }
+        itJson.append("]")
+        try {
+            val r = JSONObject(nativeOptimizeSpaces(spJson.toString(), slJson, itJson.toString()))
+            val spacesOut = mutableListOf<SpacePackResult>()
+            val sa = r.getJSONArray("spaces")
+            for (i in 0 until sa.length()) {
+                val s = sa.getJSONObject(i); val pr = s.getJSONObject("result")
+                val pl = mutableListOf<PlacedSpace>()
+                val pa = pr.getJSONArray("placed")
+                for (j in 0 until pa.length()) {
+                    val p = pa.getJSONObject(j)
+                    pl.add(PlacedSpace(p.getString("id"), p.getInt("x"), p.getInt("y"), p.getInt("w"), p.getInt("h"), p.getBoolean("rotated"), p.getLong("value_cents")))
+                }
+                spacesOut.add(SpacePackResult(s.getString("name"), s.getInt("cols"), s.getInt("rows"),
+                    pr.getString("algorithm"), pl, pr.getLong("total_value_cents"), pr.getInt("free_cells")))
+            }
+            val slotsOut = mutableListOf<Pair<String,String>>()
+            val wa = r.getJSONArray("weapon_slots")
+            for (i in 0 until wa.length()) { val w = wa.getJSONArray(i); slotsOut.add(w.getString(0) to w.getString(1)) }
+            MultiPackResult(spacesOut, slotsOut, r.getLong("total_value_cents"),
+                r.getLong("upper_bound_cents"), r.getLong("gap_cents"), emptyList(), r.getLong("elapsed_ms"))
+        } catch (e: Exception) {
+            Log.e(TAG, "native optimizeSpaces failed: ${e.message}")
+            MultiPackResult(emptyList(), emptyList(), 0, 0, 0, emptyList(), 0)
+        }
+    }
 
     /** 视觉观测 */
     data class Observation(

@@ -27,4 +27,21 @@ mod android {
         let out = serde_json::to_string(&result).unwrap_or_else(|_| "{}".into());
         env.new_string(out).expect("create string").into_raw()
     }
+
+    #[no_mangle]
+    pub extern "C" fn Java_com_deltainventory_app_domain_CoreBridge_nativeOptimizeSpaces(
+        mut env: JNIEnv, _: jni::objects::JClass,
+        spaces_json: JString, slots_json: JString, items_json: JString,
+    ) -> jstring {
+        use crate::{optimize_spaces, SpaceItem, SpaceSpec, WeaponSlots};
+        let spaces: String = env.get_string(&spaces_json).map(|s| s.into()).unwrap_or_default();
+        let slots: String = env.get_string(&slots_json).map(|s| s.into()).unwrap_or_default();
+        let items: String = env.get_string(&items_json).map(|s| s.into()).unwrap_or_default();
+        let sp: Vec<SpaceSpec> = serde_json::from_str(&spaces).unwrap_or_default();
+        let sl: WeaponSlots = serde_json::from_str(&slots).unwrap_or(WeaponSlots{primary:2,pistol:1});
+        let it: Vec<SpaceItem> = serde_json::from_str(&items).unwrap_or_default();
+        let result = optimize_spaces(&sp, &sl, &it);
+        let out = serde_json::to_string(&result).unwrap_or_else(|_| "{}".into());
+        env.new_string(out).expect("create string").into_raw()
+    }
 }

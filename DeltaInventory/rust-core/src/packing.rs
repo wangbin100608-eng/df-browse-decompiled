@@ -290,3 +290,153 @@ pub fn optimize_all(grid_w: u32, grid_h: u32, items: &[PackItem]) -> PackResult 
     ];
     results.into_iter().max_by_key(|r| (r.total_value_cents, r.occupied_cells)).unwrap()
 }
+
+// ---------- 多空间收益最大化（背包/胸挂/口袋/安全箱 + 武器槽） ----------
+
+/// 一个网格容器的规格
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SpaceSpec {
+    pub name: String,
+    pub cols: u32,
+    pub rows: u32,
+    /// 该容器允许放入的物品类别（空=不限）；如 "gun" 只允许枪，"ammo,props" 等
+    pub allowed_categories: Vec<String>,
+}
+
+/// 武器槽：主武器×2 + 手枪×1（每槽1件，不占网格）
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WeaponSlots {
+    pub primary: usize,   // 主武器槽数量
+    pub pistol: usize,    // 手枪槽数量
+}
+
+/// 单空间摆放结果
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SpaceResult {
+    pub name: String,
+    pub cols: u32,
+    pub rows: u32,
+    pub result: PackResult,
+}
+
+/// 7空间总结果
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MultiSpaceResult {
+    pub spaces: Vec<SpaceResult>,
+    /// 武器槽放入的物品（id -> slot）
+    pub weapon_slots: Vec<(String, String)>, // (slot_name, item_id)
+    pub total_value_cents: i64,
+    /// 理论上界（所有待放物品价值总和，忽略空间约束）
+    pub upper_bound_cents: i64,
+    /// 与上界差距（upper_bound - total）
+    pub gap_cents: i64,
+    pub unplaced: Vec<(String, u32)>,
+    pub elapsed_ms: u128,
+}
+
+/// 物品带类别（多空间分配需要）
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SpaceItem {
+    pub id: String,
+    pub name: String,
+    pub width: u32,
+    pub height: u32,
+    pub value_cents: i64,
+    pub quantity: u32,
+    pub category: String,
+    pub sub_class: String,
+    pub rotatable: bool,
+}
+
+fn category_allowed(item: &SpaceItem, spec: &SpaceSpec) -> bool {
+    if spec.allowed_categories.is_empty() { return true; }
+    spec.allowed_categories.iter().any(|c| c == &item.category || c == &item.sub_class)
+}
+
+/// 多空间优化：武器槽贪心选最高价值（精确：独立槽位只是选top-K），
+/// 各网格容器按"价值密度优先分配给最能装的容器"启发式；单容器内 <=12 件 exact_search，>12 用 maxrects。
+pub fn optimize_spaces(
+    specs: &[SpaceSpec], slots: &WeaponSlots, items: &[SpaceItem],
+) -> MultiSpaceResult {
+    let start = std::time::Instant::now();
+    let upper: i64 = items.iter().map(|i| i.value_cents * i.quantity as i64).sum();
+
+    // 1) 武器槽：按类别选出最高价值的 primary/pistol（枪类：category=="gun"，sub_class 含"狙击/射手/突击/冲锋"为主武器，"手枪"为手枪）
+    let mut weapon_slots: Vec<(String, String)> = Vec::new();
+    let mut used: HashMap<String, u32> = HashMap::new(); // id -> 已用数量
+    let mut take = |pred: &dyn Fn(&SpaceItem) -> bool, n: usize, slot: &str, out: &mut Vec<(String,String)>, used: &mut HashMap<String,u32>| {
+        let mut cand: Vec<&SpaceItem> = items.iter().filter(|i| pred(i) && used.get(&i.id).copied().unwrap_or(0) < i.quantity).collect();
+        cand.sort_by(|a,b| b.value_cents.cmp(&a.value_cents));
+        for it in cand.into_iter().take(n) {
+            out.push((slot.into(), it.id.clone()));
+            *used.entry(it.id.clone()).or_insert(0) += 1;
+        }
+    };
+    // 手枪：sub_class 含"手枪" 或 已知手枪 item id（沙漠之鹰/.357/M1911/1911 等）
+    let pistol_ids = ["18070000003","18070000004","18070000033"]; // .357左轮/沙漠之鹰/M1911
+    let pistol_pred = |i: &SpaceItem| i.sub_class.contains("手枪") || i.category=="gun" && pistol_ids.contains(&i.id.as_str());
+    let primary_pred = |i: &SpaceItem| i.category == "gun" && !pistol_pred(i);
+    take(&primary_pred, slots.primary, "primary", &mut weapon_slots, &mut used);
+    take(&pistol_pred, slots.pistol, "pistol", &mut weapon_slots, &mut used);
+
+    // 2) 网格容器：按价值密度降序，逐件尝试放入"能放且剩余价值密度最高"的容器
+    let mut per_space: Vec<Vec<PackItem>> = specs.iter().map(|_| Vec::new()).collect();
+    let mut order: Vec<&SpaceItem> = items.iter().collect();
+    order.sort_by(|a,b| {
+        let da = a.value_cents.max(1) as f64 / ((a.width*a.height).max(1) as f64);
+        let db = b.value_cents.max(1) as f64 / ((b.width*b.height).max(1) as f64);
+        db.partial_cmp(&da).unwrap_or(std::cmp::Ordering::Equal)
+    });
+    let mut unplaced: HashMap<String,u32> = HashMap::new();
+    for it in order {
+        let already = used.get(&it.id).copied().unwrap_or(0);
+        for _ in already..it.quantity {
+            // 面积分档：大件(>=4格)优先大容器，小件(1x1)优先小容器——让各容器都有效填充
+            let area = it.width * it.height;
+            let mut best_si: Option<usize> = None;
+            let mut best_score: i64 = i64::MIN;
+            for (si, spec) in specs.iter().enumerate() {
+                if !category_allowed(it, spec) { continue; }
+                if it.width <= spec.cols && it.height <= spec.rows {
+                    let cap = spec.cols * spec.rows;
+                    let used: u32 = per_space[si].iter().map(|p| p.quantity * p.width * p.height).sum();
+                    let free = cap.saturating_sub(used);
+                    if free < area { continue; }
+                    // 大件偏好大容器(cap大)，小件偏好"刚好放得下"的容器(free-area小)
+                    let score = if area >= 4 { cap as i64 } else { -(free as i64 - area as i64) };
+                    if score > best_score { best_score = score; best_si = Some(si); }
+                }
+            }
+            if let Some(si) = best_si {
+                per_space[si].push(PackItem {
+                    id: it.id.clone(), width: it.width, height: it.height,
+                    value_cents: it.value_cents, quantity: 1, rotatable: it.rotatable,
+                });
+            } else {
+                *unplaced.entry(it.id.clone()).or_insert(0) += 1;
+            }
+        }
+    }
+
+    // 3) 每个容器内优化：<=12件精确搜索，否则 maxrects
+    let mut space_results = Vec::new();
+    for (spec, list) in specs.iter().zip(per_space.iter()) {
+        let inst_count: u32 = list.iter().map(|p| p.quantity).sum();
+        let r = if inst_count <= 12 { exact_search(spec.cols, spec.rows, list) } else { maxrects(spec.cols, spec.rows, list) };
+        space_results.push(SpaceResult { name: spec.name.clone(), cols: spec.cols, rows: spec.rows, result: r });
+    }
+
+    // 4) 汇总
+    let space_value: i64 = space_results.iter().map(|s| s.result.total_value_cents).sum();
+    let weapon_value: i64 = weapon_slots.iter().filter_map(|(_,id)| items.iter().find(|i| &i.id==id).map(|i| i.value_cents)).sum();
+    let total = space_value + weapon_value;
+    // 各容器未放入汇总
+    for s in &space_results {
+        for (id,q) in &s.result.unplaced { *unplaced.entry(id.clone()).or_insert(0) += q; }
+    }
+    MultiSpaceResult {
+        spaces: space_results, weapon_slots, total_value_cents: total,
+        upper_bound_cents: upper, gap_cents: upper - total,
+        unplaced: unplaced.into_iter().collect(), elapsed_ms: start.elapsed().as_millis(),
+    }
+}

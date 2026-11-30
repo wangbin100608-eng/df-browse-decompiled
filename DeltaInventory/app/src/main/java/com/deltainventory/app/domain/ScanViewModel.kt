@@ -21,6 +21,8 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
     var stopCapture: (() -> Unit)? = null
     private val _layoutResult = MutableStateFlow<ScanProcessor.LayoutResult?>(null)
     val layoutResult: StateFlow<ScanProcessor.LayoutResult?> = _layoutResult.asStateFlow()
+    private val _multiLayout = MutableStateFlow<CoreBridge.MultiPackResult?>(null)
+    val multiLayout: StateFlow<CoreBridge.MultiPackResult?> = _multiLayout.asStateFlow()
     private val _confirmedItems = MutableStateFlow<List<ScanProcessor.ConfirmedItem>>(emptyList())
     val confirmedItems: StateFlow<List<ScanProcessor.ConfirmedItem>> = _confirmedItems.asStateFlow()
     private val _gridInfo = MutableStateFlow("未识别")
@@ -300,6 +302,42 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
                         elapsedMs = result.bag.elapsedMs + result.safe.elapsedMs
                     ))
                 }
+            }
+        }
+    }
+
+    /**
+     * 7空间收益最大化：背包/胸挂/口袋/安全箱 + 2主武器槽 + 1手枪槽。
+     * 输入为 assets 中用户标注的固定物资清单（layout_items_v1/v2.json）。
+     */
+    fun optimizeSpaces(video: String = "v1") {
+        viewModelScope.launch {
+            try {
+                val raw = appCtx.assets.open("layout_items_${video}.json").use { it.readBytes().toString(Charsets.UTF_8) }
+                val jo = org.json.JSONObject(raw)
+                val arr = jo.getJSONArray("items")
+                val items = mutableListOf<CoreBridge.SpaceItem>()
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    items.add(CoreBridge.SpaceItem(
+                        id = o.getString("id"), name = o.getString("name"),
+                        w = o.getInt("w"), h = o.getInt("h"),
+                        valueCents = o.getLong("value"), quantity = o.getInt("quantity"),
+                        category = o.getString("cat"), subClass = o.optString("sub", "")))
+                }
+                // 容器网格（用户标注+分区图推定）
+                val spaces = listOf(
+                    CoreBridge.SpaceSpec("背包", 5, if (video == "v2") 4 else 3,
+                        listOf("props", "protect", "ammo")),
+                    CoreBridge.SpaceSpec("胸挂", 3, 2, listOf("props", "protect", "ammo")),
+                    CoreBridge.SpaceSpec("口袋", 5, 1, listOf("props", "ammo")),
+                    CoreBridge.SpaceSpec("安全箱", 3, 2, listOf("props", "protect", "ammo"))
+                )
+                val slots = CoreBridge.WeaponSlots(primary = 2, pistol = 1)
+                _multiLayout.value = CoreBridge.optimizeSpaces(spaces, slots, items)
+                _phase.value = "laid_out"
+            } catch (e: Exception) {
+                android.util.Log.e("ScanViewModel", "optimizeSpaces failed: ${e.message}")
             }
         }
     }

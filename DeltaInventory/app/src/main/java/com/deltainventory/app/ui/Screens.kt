@@ -67,6 +67,8 @@ fun ScanScreen(vm: ScanViewModel) {
     val gridInfo by vm.gridInfoText.collectAsState()
     val confirmed by vm.confirmedItems.collectAsState()
     val layout by vm.layoutResult.collectAsState()
+    val multiLayout by vm.multiLayout.collectAsState()
+    var layoutVideo by remember { mutableStateOf("v1") }
     val pendingList by vm.pendingConfirm.collectAsState()
     LazyColumn(Modifier.fillMaxSize().padding(16.dp)) {
         item {
@@ -99,6 +101,47 @@ fun ScanScreen(vm: ScanViewModel) {
             Text("步骤 3 · 输出完整摆放策略", fontWeight = FontWeight.Bold)
             Button(onClick = { vm.buildLayout() }, Modifier.fillMaxWidth(), enabled = phase == "verified") {
                 Text("生成摆放策略")
+            }
+        }
+        // 7空间收益最大化（用户标注清单，独立于识别流程）
+        item {
+            Spacer(Modifier.height(8.dp))
+            Text("7空间收益最大化（用户标注清单）", fontWeight = FontWeight.Bold, color = Color(0xFF4FC3F7))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("视频: ", fontSize = 13.sp)
+                listOf("v1", "v2").forEach { v ->
+                    OutlinedButton(onClick = { layoutVideo = v }, Modifier.height(36.dp)) {
+                        Text(v, fontSize = 12.sp, color = if (layoutVideo == v) Color(0xFF4FC3F7) else Color.Gray)
+                    }
+                }
+            }
+            Button(onClick = { vm.optimizeSpaces(layoutVideo) }, Modifier.fillMaxWidth()) {
+                Text("计算 7 空间最优摆放")
+            }
+        }
+        if (multiLayout != null) {
+            item {
+                val m = multiLayout!!
+                Spacer(Modifier.height(8.dp))
+                Text("总价值 ${m.totalValueCents / 100} · 上界 ${m.upperBoundCents / 100} · 差距 ${m.gapCents / 100}",
+                    fontWeight = FontWeight.Bold, color = Color(0xFFFFB300), fontSize = 13.sp)
+                Text("武器槽: ${m.weaponSlots.joinToString { "${it.first}=${it.second}" }}", fontSize = 12.sp)
+                m.spaces.forEach { sp ->
+                    Card(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                        Column(Modifier.padding(8.dp)) {
+                            Text("${sp.name} ${sp.cols}x${sp.rows} · ${sp.algorithm} · 放入${sp.placed.size}件 · 价值${sp.totalValueCents / 100} · 空${sp.freeCells}格", fontSize = 13.sp)
+                            val pm = sp.placed.associateBy { "${it.x},${it.y}" }
+                            for (gy in 0 until sp.rows) {
+                                Row { for (gx in 0 until sp.cols) {
+                                    val p = pm["$gx,$gy"]
+                                    Box(Modifier.size(22.dp).padding(1.dp).background(
+                                        if (p != null) Color(0xFF2E7D32) else Color(0xFF21262D)))
+                                } }
+                            }
+                            sp.placed.forEach { p -> Text("  (${p.x},${p.y}) ${p.id} ${p.w}x${p.h}${if (p.rotated) "↻" else ""}", fontSize = 10.sp, color = Color.Gray) }
+                        }
+                    }
+                }
             }
         }
         if (phase == "verified" || phase == "laid_out") {
