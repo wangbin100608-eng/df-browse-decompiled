@@ -311,9 +311,11 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
      * 输入为 assets 中用户标注的固定物资清单（layout_items_v1/v2.json）。
      */
     fun optimizeSpaces(video: String = "v1") {
+        android.util.Log.i("ScanViewModel", "optimizeSpaces start video=$video")
         viewModelScope.launch {
             try {
                 val raw = appCtx.assets.open("layout_items_${video}.json").use { it.readBytes().toString(Charsets.UTF_8) }
+                android.util.Log.i("ScanViewModel", "optimizeSpaces loaded json len=${raw.length}")
                 val jo = org.json.JSONObject(raw)
                 val arr = jo.getJSONArray("items")
                 val items = mutableListOf<CoreBridge.SpaceItem>()
@@ -335,9 +337,10 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
                 )
                 val slots = CoreBridge.WeaponSlots(primary = 2, pistol = 1)
                 _multiLayout.value = CoreBridge.optimizeSpaces(spaces, slots, items)
+                android.util.Log.i("ScanViewModel", "optimizeSpaces done value=${_multiLayout.value?.totalValueCents} spaces=${_multiLayout.value?.spaces?.size}")
                 _phase.value = "laid_out"
-            } catch (e: Exception) {
-                android.util.Log.e("ScanViewModel", "optimizeSpaces failed: ${e.message}")
+            } catch (e: Throwable) {
+                android.util.Log.e("ScanViewModel", "optimizeSpaces failed: ${e.javaClass.simpleName} ${e.message}", e)
             }
         }
     }
